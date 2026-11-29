@@ -11,7 +11,7 @@ const router = createRouter({
     { path: '/blacklist', component: () => import('./views/Blacklist.vue') },
     { path: '/records', component: () => import('./views/Records.vue') },
     { path: '/stats', component: () => import('./views/Stats.vue') },
-    { path: '/', redirect: '/apps' }
+    { path: '/', redirect: '/stats' }
   ]
 })
 

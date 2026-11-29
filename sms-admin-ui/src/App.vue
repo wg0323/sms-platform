@@ -58,12 +58,12 @@ const router = useRouter()
 const isLogin = computed(() => route.path === '/login')
 
 const navItems = [
+  { path: '/stats', label: '用量统计', icon: 'M4 19V9M10 19V5M16 19v-7M22 19H2' },
   { path: '/apps', label: '应用', icon: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z' },
   { path: '/templates', label: '模板', icon: 'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5' },
   { path: '/channels', label: '通道', icon: 'M4 7h16M7 12h10M10 17h4' },
   { path: '/blacklist', label: '黑名单', icon: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM6 6l12 12' },
-  { path: '/records', label: '发送记录', icon: 'M6 3h9l3 3v15H6zM9 11h6M9 15h6' },
-  { path: '/stats', label: '用量统计', icon: 'M4 19V9M10 19V5M16 19v-7M22 19H2' }
+  { path: '/records', label: '发送记录', icon: 'M6 3h9l3 3v15H6zM9 11h6M9 15h6' }
 ]
 
 const meta: Record<string, [string, string]> = {

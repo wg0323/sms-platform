@@ -61,7 +61,7 @@ async function submit() {
   loading.value = true
   try {
     await authApi.login(form.username, form.password)
-    router.push('/apps')
+    router.push('/stats')
   } catch {
     // 错误提示由响应拦截器统一处理
   } finally {
