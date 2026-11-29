@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>3.3.5</version>
+    <relativePath/>
+  </parent>
+  <groupId>com.company.sms</groupId>
+  <artifactId>sms-platform-parent</artifactId>
+  <version>0.1.0-SNAPSHOT</version>
+  <packaging>pom</packaging>
+  <modules>
+    <module>sms-platform-app</module>
+    <module>sms-platform-client</module>
+  </modules>
+  <properties>
+    <java.version>17</java.version>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <mybatis.version>3.0.3</mybatis.version>
+    <shedlock.version>5.16.0</shedlock.version>
+    <aj-captcha.version>1.4.0</aj-captcha.version>
+    <wiremock.version>3.9.1</wiremock.version>
+    <archunit.version>1.3.0</archunit.version>
+    <testcontainers.version>1.20.1</testcontainers.version>
+    <knife4j.version>4.5.0</knife4j.version>
+    <okhttp.version>4.12.0</okhttp.version>
+    <redisson.version>3.34.1</redisson.version>
+    <test.excluded.groups>integration</test.excluded.groups>
+    <maven.test.skip>true</maven.test.skip>
+  </properties>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <configuration>
+          <parameters>true</parameters>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

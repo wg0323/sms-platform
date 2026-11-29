@@ -1,0 +1,71 @@
+server:
+  port: 8089
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+spring:
+  application:
+    name: sms-platform
+  datasource:
+    url: ${SMS_DB_URL:jdbc:mysql://localhost:3306/sms?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai}
+    username: ${SMS_DB_USERNAME:root}
+    password: ${SMS_DB_PASSWORD:123456}
+  data:
+    redis:
+      host: ${SMS_REDIS_HOST:localhost}
+      port: ${SMS_REDIS_PORT:6379}
+mybatis:
+  configuration:
+    map-underscore-to-camel-case: true
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+sms:
+  admin:
+    init-username: ${SMS_ADMIN_INIT_USERNAME:admin}
+    init-password: ${SMS_ADMIN_INIT_PASSWORD:Admin@123456}
+  crypto:
+    master-key: ${SMS_MASTER_KEY:dA6ZQD47ILIdMjOQdYbQd5W5QZIIANEBhSJAtUcXmeo=}
+    phone-pepper: ${SMS_PHONE_PEPPER:dev-pepper}
+  openapi:
+    timestamp-skew-seconds: 300
+    nonce-ttl-seconds: 600
+  limits:
+    verify-interval-seconds: 60
+    verify-daily-per-app: 10
+    verify-global-daily: 15
+    notify-daily-per-app: 20
+    marketing-daily: 1
+    marketing-weekly: 3
+    marketing-window-start: 8
+    marketing-window-end: 21
+  captcha:
+    token-ttl-seconds: 120
+  otp:
+    ttl-seconds: 300
+    max-attempts: 5
+aj:
+  captcha:
+    type: blockPuzzle
+    cache-type: redis
+
+knife4j:
+  production: false
+
+springdoc:
+  api-docs:
+    enabled: true
+  packages-to-scan:
+    - com.company.sms.module
+
+idempotent:
+  min-key-length: 8
+  max-key-length: 128
+  in-progress-ttl: 30s
+  completed-ttl: 24h
+  max-result-bytes: 65536
+

@@ -1,0 +1,19 @@
+# 白名单模式：默认忽略根目录全部内容，仅放行下列条目
+/*
+!/.gitignore
+!/pom.xml
+!/README.md
+!/assets/
+!/sms-admin-ui/
+!/sms-platform-app/
+!/sms-platform-client/
+
+# 白名单目录内部仍需排除：编译产物、依赖、日志与 IDE 配置
+target/
+node_modules/
+dist/
+logs/
+*.log
+.idea/
+*.iml
+.vscode/
