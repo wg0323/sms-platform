@@ -5,6 +5,7 @@
 ## 📋 目录
 
 - [项目简介](#项目简介)
+- [界面预览](#界面预览)
 - [技术栈](#技术栈)
 - [项目结构](#项目结构)
 - [环境要求](#环境要求)
@@ -29,6 +30,26 @@
 - [x] 回执补偿（pull）与业务 webhook 回调（1m/5m/30m/2h 重试）
 - [x] 实时计数、日聚合统计与管理端看板
 - [x] Java 8 SDK（`sms-platform-client`）
+
+## 界面预览
+
+管理端（`sms-admin-ui`）主要页面：
+
+**登录页**
+
+![管理端登录页](assets/首页.png)
+
+**用量统计**：按应用与类型查看发送量、成功率与近 7 天趋势。
+
+![用量统计看板](assets/用量统计.png)
+
+**发送记录**：按应用、状态、日期筛选，查看每条消息的最终状态与错误信息。
+
+![发送记录列表](assets/发送记录.png)
+
+**新建应用**：配置验证码模式、QPS 上限、日配额、IP 白名单、路由策略与回调地址。
+
+![新建应用弹窗](assets/新建应用.png)
 
 ## 技术栈
 
@@ -55,8 +76,9 @@ sms-platform/
 │   └── src/                   # Java 源码与资源
 ├── sms-platform-client/       # Java 8 SDK，发布到公司 Maven 私服
 ├── sms-admin-ui/              # Vue3 + Element Plus 管理端
-└── docs/                      # 设计文档与实施计划
-    └── db/                    # 人工执行的建表/变更脚本（应用启动不执行）
+├── docs/                      # 设计文档与实施计划
+│   └── db/                    # 人工执行的建表/变更脚本（应用启动不执行）
+└── assets/                    # README 界面截图
 ```
 
 ## 环境要求
@@ -117,6 +139,8 @@ npm run dev
 mvn -pl sms-platform-client install
 ```
 
+用法与对接示例见 [SDK 与对接指南](sdk-integration.md)。
+
 ## 配置说明
 
 | 配置项 | 说明 | 默认值 |
@@ -143,6 +167,8 @@ java -jar sms-platform-app/target/sms-platform-app-0.1.0-SNAPSHOT.jar
 ## API 文档
 
 接口契约以 [设计文档](docs/superpowers/specs/2026-11-28-sms-platform-design.md) 的「对接方式」章节为准。在线接口文档（Knife4j）尚未接入。
+
+业务接入实践（SDK 用法、带/不带人机校验的完整流程、HTTP 直调签名与错误码）见 [SDK 与对接指南](sdk-integration.md)。
 
 ## 常见问题
 

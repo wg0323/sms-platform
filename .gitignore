@@ -3,6 +3,7 @@
 !/.gitignore
 !/pom.xml
 !/README.md
+!/sdk-integration.md
 !/assets/
 !/sms-admin-ui/
 !/sms-platform-app/
