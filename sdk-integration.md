@@ -122,7 +122,7 @@ String batchId = client.sendBatch(new SendBatchRequest(UUID.randomUUID().toStrin
 ```
 
 - 只支持通知 / 营销模板，验证码模板批量提交返回 `40005`；单批最多 5000 个号码。
-- 创建时逐号码预检（号码格式、黑名单、频控），不通过的明细记为 `REJECTED`，不占配额；通过的进入异步派发。
+- 创建时逐号码预检（号码格式、黑名单、频控），不通过的明细记为 `REJECTED`，不计发送量；频控命中项因计数先自增仍会占用当日额度，通过的进入异步派发。
 - 营销模板在 08:00–21:00 窗口外提交，批次状态为 `WAITING`，窗口开启后自动开始，不支持指定发送时间。
 - 批次进度与明细用 `GET /openapi/v1/sms/batches/{batchId}` 查询（第 6.4 节，SDK 未封装）。
 
@@ -309,7 +309,7 @@ GET /openapi/v1/sms/batches/{batchId}?page=1&size=20
 
 ## 7. 回执获取（当前版本）
 
-- 平台到业务的回调代码已就绪：按记录的终态逐条回调 `callbackUrl`，批次完成时回调汇总，请求头带 `X-Sms-Timestamp` 与 `X-Sms-Sign`，失败按 1m / 5m / 30m / 2h / 6h 重试。
+- 平台到业务的回调代码已就绪：按记录的终态逐条回调 `callbackUrl`（失败按 1m / 5m / 30m / 2h 重试 4 次），批次完成时回调汇总（只尝试一次，失败不重试），请求头带 `X-Sms-Timestamp` 与 `X-Sms-Sign`。
 - 但应用管理端目前没有 `callbackSecret` 的录入入口，回执任务检测不到密钥会直接跳过，所以一期即使配了 `callbackUrl` 也不会收到投递。
 - 接入方当前以第 6.4 节查询接口为准：单条轮询 `records`，批量轮询 `batches`。回调报文与签名规则等入口补齐后以 [设计文档](docs/superpowers/specs/2026-11-28-sms-platform-design.md) 的 5.4 节为准。
 

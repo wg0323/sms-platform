@@ -1,10 +1,11 @@
 # 短信平台
 
-> 公司内部多业务共用的短信平台：统一接入厂商通道，提供发送侧防护、回执回调、用量统计与管理端。
+> 公司内部多业务共用的短信平台：统一接入厂商通道，提供发送侧防护、回执补偿、用量统计与管理端。
 
 ## 📋 目录
 
 - [项目简介](#项目简介)
+- [下一步规划](#下一步规划)
 - [界面预览](#界面预览)
 - [技术栈](#技术栈)
 - [项目结构](#项目结构)
@@ -17,7 +18,7 @@
 
 ## 项目简介
 
-业务系统不直连短信厂商，统一通过平台发送。平台负责通道适配与故障切换、模板/签名映射、频控与黑白名单、发码前人机校验、托管验证码、回执补偿与业务回调、用量统计。
+业务系统不直连短信厂商，统一通过平台发送。平台负责通道适配与故障切换、模板/签名映射、频控与黑名单、发码前人机校验、托管验证码、回执补偿与状态查询、用量统计。
 
 ### 核心功能
 
@@ -27,9 +28,22 @@
 - [x] 批量发送：逐条预检、营销时间窗挂起、Worker 领取发送、批次汇总回调
 - [x] 行为轨迹验证码（AJ-Captcha）与一次性发送令牌（Redis）
 - [x] 托管验证码：生成、存储、校验、失败限次、审计
-- [x] 回执补偿（pull）与业务 webhook 回调（1m/5m/30m/2h 重试）
-- [x] 实时计数、日聚合统计与管理端看板
+- [x] 回执补偿（pull）；业务 webhook 回调代码已就绪，因缺少 callbackSecret 录入入口当前不投递
+- [x] Redis 当日计数、日聚合统计与管理端看板（看板只读日聚合，今日数据次日可见）
 - [x] Java 8 SDK（`sms-platform-client`）
+
+## 下一步规划
+
+一期代码已落地，未完成的设计项与代码缺陷已整理为差距收敛计划：`docs/superpowers/plans/2026-11-30-sms-platform-gap-closure.md`（本地文档，当前未纳入 Git）。设计与裁决见 `docs/superpowers/specs/2026-11-28-sms-platform-design.md` §17。
+
+| 阶段 | 重点 | 状态 |
+| --- | --- | --- |
+| M1（P0） | 回调密钥入口与投递、回调 5 次重试（含 6h）、统计口径修正、`captchaMode=OPTIONAL` 真正可选 | 待开发 |
+| M2（P1） | 频控拒绝不占配额、实时统计与渠道/失败 TopN、告警与频控日志、号码白名单、管理端审计 | 待开发 |
+| M3（P1） | 雪花 ID 基础设施（新增表）、类型隔离与通道 QPS、模板变量长度/字符集校验 | 待开发 |
+| M4（P2） | Excel 导出、应用允许类型、配额 DB 对账、SDK 状态/批次查询、验证码审计清理 | 待开发 |
+
+已确认：新增表用雪花 ID（存量表保持 `AUTO_INCREMENT`）；导出用 Apache POI 生成 `.xlsx`；厂商 push 回执本轮不排期；管理端账号仅 ADMIN/VIEWER；白名单一期只做全局。数据库脚本 V5 已执行，V6+ 随对应任务执行。
 
 ## 界面预览
 
@@ -39,7 +53,7 @@
 
 ![管理端登录页](assets/首页.png)
 
-**用量统计**：按应用与类型查看发送量、成功率与近 7 天趋势。
+**用量统计**：按应用查看发送总量、成功率与近 7 天趋势。
 
 ![用量统计看板](assets/用量统计.png)
 
@@ -101,9 +115,10 @@ mysql --default-character-set=utf8mb4 -u root -p sms < docs/db/V1__init.sql
 mysql --default-character-set=utf8mb4 -u root -p sms < docs/db/V2__widen_app_key.sql
 mysql --default-character-set=utf8mb4 -u root -p sms < docs/db/V3__spec_alignment.sql
 mysql --default-character-set=utf8mb4 -u root -p sms < docs/db/V4__comments.sql
+mysql --default-character-set=utf8mb4 -u root -p sms < docs/db/V5__comment_fix.sql
 ```
 
-脚本按版本号只增量追加，已执行过的脚本不要重复执行；`docs/db/` 下的历史脚本不做修改。V4 补齐全部表注释与字段注释（含 V3 执行时因客户端字符集问题产生的乱码注释修正）。
+脚本按版本号只增量追加，已执行过的脚本不要重复执行；`docs/db/` 下的历史脚本不做修改。V4 补齐全部表注释与字段注释（含 V3 执行时因客户端字符集问题产生的乱码注释修正）；V5 修正黑名单 `type_scope`/`phone_hash` 两处与实际实现不符的注释。
 
 ### 2. 准备环境变量
 
