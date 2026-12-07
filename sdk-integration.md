@@ -347,7 +347,7 @@ GET /openapi/v1/sms/batches/{batchId}?page=1&size=20
 
 ## 9. 接入验证（测试）
 
-`sms-platform-app` 的 [SdkFlowE2ETest](sms-platform-app/src/test/java/com/company/sms/e2e/SdkFlowE2ETest.java) 用真实 `SmsClient` 调真实平台实例（Testcontainers 启动 MySQL 8 与 Redis 7，WireMock 模拟厂商通道），覆盖本指南的两种接入方式：
+`sms-platform-server` 的 [SdkFlowE2ETest](sms-platform-parent/sms-platform-server/src/test/java/com/company/sms/e2e/SdkFlowE2ETest.java) 用真实 `SmsClient` 调真实平台实例（Testcontainers 启动 MySQL 8 与 Redis 7，WireMock 模拟厂商通道），覆盖本指南的两种接入方式：
 
 | 用例 | 验证内容 |
 | --- | --- |
@@ -359,7 +359,8 @@ GET /openapi/v1/sms/batches/{batchId}?page=1&size=20
 运行前需本机 Docker 可用；仓库默认跳过测试，需显式覆盖：
 
 ```bash
-mvn -pl sms-platform-app -am test -Dmaven.test.skip=false -Dtest=SdkFlowE2ETest -Dtest.excluded.groups=disabled -Dsurefire.failIfNoSpecifiedTests=false
+cd sms-platform-parent
+mvn -pl sms-platform-server -am test -Dmaven.test.skip=false -Dtest=SdkFlowE2ETest -Dtest.excluded.groups=disabled -Dsurefire.failIfNoSpecifiedTests=false
 ```
 
 - AJ-Captcha 的滑动轨迹无法自动化，测试里 `CaptchaFacade.check` 被桩为通过；`/captcha/check` 的签名、令牌签发与绑定、发送时核销全部走真实代码与真实 HTTP。

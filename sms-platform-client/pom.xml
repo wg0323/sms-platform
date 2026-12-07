@@ -7,6 +7,7 @@
     <groupId>com.company.sms</groupId>
     <artifactId>sms-platform-parent</artifactId>
     <version>0.1.0-SNAPSHOT</version>
+    <relativePath>../sms-platform-parent/pom.xml</relativePath>
   </parent>
   <artifactId>sms-platform-client</artifactId>
   <properties>

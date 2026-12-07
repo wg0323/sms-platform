@@ -47,7 +47,7 @@
 
 ## 界面预览
 
-管理端（`sms-admin-ui`）主要页面：
+管理端（`sms-platform-admin`）主要页面：
 
 **登录页**
 
@@ -85,14 +85,17 @@
 ## 项目结构
 
 ```text
-sms-platform/
-├── sms-platform-app/          # 后端模块（Spring Boot）
-│   └── src/                   # Java 源码与资源
-├── sms-platform-client/       # Java 8 SDK，发布到公司 Maven 私服
-├── sms-admin-ui/              # Vue3 + Element Plus 管理端
-├── docs/                      # 设计文档与实施计划
-│   └── db/                    # 人工执行的建表/变更脚本（应用启动不执行）
-└── assets/                    # README 界面截图
+sms-platform/                        # 仓库根：不是 Maven 工程，不放 pom.xml
+├── sms-platform-parent/             # 后端 Maven 聚合根，mvn 在此目录执行
+│   ├── pom.xml                      # parent：聚合 common / framework / server
+│   ├── sms-platform-common/         # 响应体、异常、常量、枚举、工具、通道 SPI
+│   ├── sms-platform-framework/      # 安全、幂等、加密、Redis、Web 全局配置与全局异常
+│   └── sms-platform-server/         # 启动类与业务模块（app/auth/send/batch/...）
+├── sms-platform-client/             # Java 8 SDK，发布到公司 Maven 私服
+├── sms-platform-admin/              # Vue3 + Element Plus 管理端
+├── docs/                            # 设计文档与实施计划
+│   └── db/                          # 人工执行的建表/变更脚本（应用启动不执行）
+└── assets/                          # README 界面截图
 ```
 
 ## 环境要求
@@ -104,7 +107,7 @@ sms-platform/
 - Node.js 20+（管理端构建）
 - Docker（仅集成测试使用 Testcontainers，运行应用本身不需要）
 
-> **Windows 终端编码**：本项目文件均为 UTF-8，终端需使用 65001 代码页（cmd 中先执行 `chcp 65001`），否则应用日志与 MySQL 客户端中文会显示乱码。VSCode 集成终端已通过 `.vscode/settings.json` 自动切换；Maven 构建输出已由 `.mvn/jvm.config` 统一为 UTF-8。
+> **Windows 终端编码**：本项目文件均为 UTF-8，终端需使用 65001 代码页（cmd 中先执行 `chcp 65001`），否则应用日志与 MySQL 客户端中文会显示乱码。VSCode 集成终端已通过 `.vscode/settings.json` 自动切换；Maven 构建输出已由 `sms-platform-parent/.mvn/jvm.config` 统一为 UTF-8。
 
 ## 快速开始
 
@@ -133,15 +136,19 @@ openssl rand -base64 32
 ### 3. 启动后端
 
 ```bash
-mvn -pl sms-platform-app spring-boot:run
+cd sms-platform-parent
+mvn install                # 首次需把 common/framework 装进本地仓库；改动这两个模块后重跑一次
+mvn -pl sms-platform-server spring-boot:run
 ```
+
+也可以在 IDE 里直接启动 `.vscode/launch.json` 的 `SmsPlatformApplication`（`projectName` 为 `sms-platform-server`，无需先 `install`）。
 
 默认端口 `8089`，健康检查 `http://localhost:8089/actuator/health`。首次启动且 `sys_user` 表为空时，会用 `SMS_ADMIN_INIT_USERNAME` / `SMS_ADMIN_INIT_PASSWORD`（默认 `admin` / `Admin@123456`）创建管理员；生产环境务必通过环境变量覆盖初始密码。
 
 ### 4. 启动管理端
 
 ```bash
-cd sms-admin-ui
+cd sms-platform-admin
 npm install
 npm run dev
 ```
@@ -151,7 +158,8 @@ npm run dev
 ### 5. 安装 SDK（可选）
 
 ```bash
-mvn -pl sms-platform-client install
+cd sms-platform-parent
+mvn -pl :sms-platform-client install
 ```
 
 用法与对接示例见 [SDK 与对接指南](sdk-integration.md)。
@@ -173,8 +181,10 @@ mvn -pl sms-platform-client install
 ## 部署指南
 
 ```bash
-mvn -pl sms-platform-app package
-java -jar sms-platform-app/target/sms-platform-app-0.1.0-SNAPSHOT.jar
+cd sms-platform-parent
+mvn package
+cd ..
+java -jar sms-platform-parent/sms-platform-server/target/sms-platform-server-0.1.0-SNAPSHOT.jar
 ```
 
 多实例部署时，两个实例共用同一个 MySQL 与 Redis；ShedLock 依赖数据库表 `shedlock` 保证定时任务单实例执行。当前日志输出到控制台。
@@ -191,7 +201,7 @@ java -jar sms-platform-app/target/sms-platform-app-0.1.0-SNAPSHOT.jar
 A: 集成测试使用 Testcontainers 启动 MySQL/Redis，需要本机 Docker 可用；默认 `mvn test` 会跳过 `integration` 组。
 
 **Q: 管理端接口 404？**
-A: 开发代理默认指向 `http://localhost:8089`，后端端口不一致时修改 `sms-admin-ui/vite.config.ts` 的 `proxy`。
+A: 开发代理默认指向 `http://localhost:8089`，后端端口不一致时修改 `sms-platform-admin/vite.config.ts` 的 `proxy`。
 
 **Q: 启动时报 `sms.crypto.master-key must be 32 bytes base64`？**
 A: 用 `openssl rand -base64 32` 重新生成并设置 `SMS_MASTER_KEY`，不要使用明文短语。
